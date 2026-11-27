@@ -1,0 +1,1944 @@
+<!--
+=============================================================================
+  روزنگار (Rooznegar) — داشبورد هوشمند برنامه‌ریزی روزانه و تایم‌لاین ۲۴ ساعته
+=============================================================================
+  Author / Designer : Pedram Rezaei Sirous (پدرام رضایی سیروس)
+  Website           : https://seolands.ir
+  License           : Open Source / Public Release
+=============================================================================
+-->
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="پدرام رضایی سیروس - seolands.ir" />
+  <meta name="description" content="روزنگار - داشبورد هوشمند برنامه‌ریزی روزانه، تایم‌لاین ۲۴ ساعته و گزارش‌گیری هفتگی و ماهانه | طراحی شده توسط پدرام رضایی سیروس (seolands.ir)" />
+  <title>روزنگار — برنامه‌ریز روزانه و تایم‌لاین ۲۴ ساعته | seolands.ir</title>
+
+  <!-- فونت فارسی وزیرمتن از گوگل فونت -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Vazirmatn', 'Tahoma', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Vazirmatn', Tahoma, sans-serif;
+    }
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+    /* خطوط شبکه‌بندی ۲۴ ساعته تایم‌لاین */
+    .timeline-track-bg {
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.28) 1px, transparent 1px),
+        linear-gradient(to right, rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+      background-size: calc(100% / 24) 100%, calc(100% / 48) 100%;
+    }
+    .dark .timeline-track-bg {
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.2) 1px, transparent 1px),
+        linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+    }
+    .matrix-track-bg {
+      background-image: linear-gradient(to right, rgba(148, 163, 184, 0.24) 1px, transparent 1px);
+      background-size: calc(100% / 24) 100%;
+    }
+    .dark .matrix-track-bg {
+      background-image: linear-gradient(to right, rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 overflow-x-hidden">
+
+  <!-- ======================== هدر و ناوبری اصلی ======================== -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- لوگو و عنوان -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center font-extrabold text-lg shadow-md shadow-indigo-500/25 shrink-0">
+          ۲۴
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base font-extrabold leading-tight">روزنگار</h1>
+            <a href="https://seolands.ir" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/70 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition" dir="ltr">
+              seolands.ir
+            </a>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">برنامه‌ریز روزانه و تایم‌لاین ۲۴ ساعته</p>
+        </div>
+      </div>
+
+      <!-- تب‌های اصلی -->
+      <nav class="flex flex-wrap items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700 w-full md:w-auto justify-between md:justify-center" aria-label="بخش‌های اصلی">
+        <button type="button" data-tab="daily" class="nav-tab flex-1 md:flex-none px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm">
+          📅 داشبورد و تایم‌لاین روزانه
+        </button>
+        <button type="button" data-tab="reports" class="nav-tab flex-1 md:flex-none px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+          📊 گزارش هفتگی و ماهانه
+        </button>
+        <button type="button" data-tab="manage" class="nav-tab flex-1 md:flex-none px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+          ⚙️ مدیریت کارها و پشتیبان‌گیری
+        </button>
+      </nav>
+
+      <!-- دکمه تغییر تم -->
+      <div class="flex items-center gap-2">
+        <button type="button" id="themeToggleBtn" title="تغییر تم روشن / تاریک" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-lg hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          🌙
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================== محتوای اصلی ======================== -->
+  <main class="max-w-7xl w-full mx-auto px-4 py-5 flex-1">
+
+    <!-- =================================================================
+         تب ۱: داشبورد روزانه و تایم‌لاین ۲۴ ساعته
+         ================================================================= -->
+    <section id="tab-daily" class="view-section space-y-5">
+      <!-- نوار انتخاب تاریخ شمسی -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div id="jalaliDateDisplay" class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">—</div>
+          <div id="gregorianDateSub" class="text-xs text-slate-500 dark:text-slate-400 tabular mt-0.5">—</div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="prevDayBtn" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">→ روز قبل</button>
+          <button type="button" id="todayBtn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">امروز</button>
+          <button type="button" id="nextDayBtn" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">روز بعد ←</button>
+          <input type="date" id="datePickerInput" aria-label="انتخاب تاریخ" class="px-3 py-1.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+      </div>
+
+      <!-- کارت‌های شاخص کلیدی روزانه (KPI) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
+            <span>درصد انجام کارهای امروز</span><span>🎯</span>
+          </div>
+          <div id="kpiPercent" class="text-2xl font-extrabold mt-2 tabular">۰٪</div>
+          <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mt-3">
+            <div id="kpiPercentBar" class="h-full bg-gradient-to-l from-indigo-600 to-violet-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
+            <span>کارهای انجام‌شده / کل</span><span>✅</span>
+          </div>
+          <div id="kpiDoneCount" class="text-2xl font-extrabold mt-2 tabular">۰ / ۰</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-2">از لیست کارهای روزانه</div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
+            <span>مجموع زمان ثبت‌شده امروز</span><span>⏱️</span>
+          </div>
+          <div id="kpiTotalHours" class="text-2xl font-extrabold mt-2 tabular">۰ ساعت</div>
+          <div id="kpiTotalMins" class="text-xs text-slate-500 dark:text-slate-400 mt-2 tabular">۰ دقیقه فعالیت</div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
+            <span>کار و رشد در برابر تفریح</span><span>⚖️</span>
+          </div>
+          <div id="kpiFocusVsLeisure" class="text-lg font-extrabold mt-2.5 tabular">۰ س / ۰ س</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-2">کار و یادگیری — تفریح</div>
+        </div>
+      </div>
+
+      <!-- بخش تایم‌لاین ۲۴ ساعته گرافیکی و جدول همگام‌سازی‌شده -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-4">
+        <div>
+          <h2 class="text-base font-bold flex items-center gap-2">🕒 تایم‌لاین ۲۴ ساعته گرافیکی (۰۰:۰۰ تا ۲۴:۰۰)</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            روی نوار زیر کلیک کنید و بکشید تا بازه زمانی انتخاب شود (دقت ۱۵ دقیقه‌ای)، یا از فرم زیر وارد کنید. روی هر مستطیل رنگی کلیک کنید تا ویرایش یا حذف شود.
+          </p>
+        </div>
+
+        <!-- نوار خلاصه تفکیک ۲۴ ساعت روز -->
+        <div class="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 rounded-xl p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-bold">خلاصه ۲۴ ساعت روز:</span>
+            <div class="flex flex-wrap items-center gap-3 tabular">
+              <span class="inline-flex items-center gap-1.5 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>کار و شغل: <strong id="sumWorkText">۰ ساعت</strong></span>
+              <span class="inline-flex items-center gap-1.5 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>رشد شخصی: <strong id="sumGrowthText">۰ ساعت</strong></span>
+              <span class="inline-flex items-center gap-1.5 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>سلامتی و روتین: <strong id="sumHealthText">۰ ساعت</strong></span>
+              <span class="inline-flex items-center gap-1.5 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>تفریح و شخصی: <strong id="sumLeisureText">۰ ساعت</strong></span>
+              <span class="inline-flex items-center gap-1.5 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>ثبت‌نشده: <strong id="sumFreeText">۲۴ ساعت</strong></span>
+            </div>
+          </div>
+          <div class="w-full h-3 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden flex">
+            <div id="segWork" class="h-full bg-indigo-600 transition-all duration-300" style="width: 0%"></div>
+            <div id="segGrowth" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+            <div id="segHealth" class="h-full bg-amber-500 transition-all duration-300" style="width: 0%"></div>
+            <div id="segLeisure" class="h-full bg-rose-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- نوار گرافیکی افقی ۲۴ ساعته -->
+        <div class="overflow-x-auto pb-2">
+          <div class="min-w-[780px]" dir="ltr">
+            <div id="timelineRuler" class="relative h-5 mb-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400 select-none tabular"></div>
+            <div id="timelineTrack" class="relative h-20 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 timeline-track-bg cursor-crosshair select-none touch-none overflow-hidden">
+              <div id="timelineBlocksLayer" class="absolute inset-0"></div>
+              <div id="timelineDragPreview" class="hidden absolute top-1.5 bottom-1.5 bg-indigo-500/25 border-2 border-dashed border-indigo-600 rounded-lg pointer-events-none z-20 items-center justify-center">
+                <span id="timelineDragBadge" class="bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 border border-indigo-500 px-2 py-0.5 rounded-md text-[11px] font-bold shadow-sm whitespace-nowrap tabular" dir="rtl"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- فرم سریع متنی (همگام دوطرفه با نوار گرافیکی) -->
+        <form id="timelineForm" class="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 rounded-xl p-3.5 grid grid-cols-2 md:grid-cols-12 gap-3 items-end">
+          <input type="hidden" id="tlEditId" value="" />
+          <div class="col-span-1 md:col-span-2">
+            <label for="tlStart" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">از ساعت</label>
+            <input type="time" id="tlStart" value="00:00" step="900" required class="w-full px-2.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-indigo-500 tabular" />
+          </div>
+          <div class="col-span-1 md:col-span-2">
+            <label for="tlEnd" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">تا ساعت (00:00=۲۴)</label>
+            <input type="time" id="tlEnd" value="08:00" step="900" required class="w-full px-2.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-indigo-500 tabular" />
+          </div>
+          <div class="col-span-2 md:col-span-3">
+            <label for="tlActivitySelect" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">فعالیت / کار</label>
+            <select id="tlActivitySelect" class="w-full px-2.5 py-2 rounded-xl text-xs font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-indigo-500"></select>
+          </div>
+          <div id="tlCustomTitleWrap" class="col-span-2 md:col-span-3 hidden">
+            <label for="tlCustomTitle" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">عنوان دلخواه</label>
+            <input type="text" id="tlCustomTitle" placeholder="مثلاً: قرار ملاقات، خرید..." class="w-full px-2.5 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div id="tlNoteWrap" class="col-span-2 md:col-span-3">
+            <label for="tlNote" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">یادداشت (اختیاری)</label>
+            <input type="text" id="tlNote" placeholder="توضیح کوتاه..." class="w-full px-2.5 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div class="col-span-2 md:col-span-2 flex gap-1.5">
+            <button type="submit" id="tlSubmitBtn" class="flex-1 px-3 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">+ افزودن</button>
+            <button type="button" id="tlDeleteEditBtn" title="حذف این بازه" class="hidden px-2.5 py-2 rounded-xl text-xs font-bold bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 hover:bg-rose-200">🗑️</button>
+            <button type="button" id="tlCancelEditBtn" title="انصراف از ویرایش" class="hidden px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200">✕</button>
+          </div>
+        </form>
+
+        <!-- جدول متنی بازه‌های ثبت‌شده -->
+        <div class="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-xl">
+          <table class="w-full text-right text-xs">
+            <thead class="bg-slate-50 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+              <tr>
+                <th class="py-2.5 px-3 font-bold">از ساعت</th>
+                <th class="py-2.5 px-3 font-bold">تا ساعت</th>
+                <th class="py-2.5 px-3 font-bold">مدت</th>
+                <th class="py-2.5 px-3 font-bold">فعالیت</th>
+                <th class="py-2.5 px-3 font-bold">دسته‌بندی</th>
+                <th class="py-2.5 px-3 font-bold">یادداشت</th>
+                <th class="py-2.5 px-3 font-bold">عملیات</th>
+              </tr>
+            </thead>
+            <tbody id="timelineTableBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- چک‌لیست روزانه + یادداشت و نمودارها -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- ستون چک‌لیست دسته‌بندی‌شده -->
+        <div id="dailyChecklistContainer" class="lg:col-span-7 space-y-4"></div>
+
+        <!-- ستون یادداشت روزانه و نمودارهای روز -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-sm font-bold">📝 یادداشت روزانه</h3>
+              <span id="dailyNoteSavedBadge" class="text-xs text-emerald-600 dark:text-emerald-400 font-semibold opacity-0 transition-opacity">ذخیره شد ✓</span>
+            </div>
+            <textarea id="dailyNoteInput" rows="4" placeholder="نکات مهم امروز، دستاوردها یا برنامه فردا را اینجا بنویسید..." class="w-full p-3 rounded-xl text-xs bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-indigo-500 resize-y"></textarea>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+            <h3 class="text-sm font-bold mb-3">🍩 درصد انجام کارهای امروز</h3>
+            <div class="relative h-56 w-full">
+              <canvas id="dailyDoughnutCanvas"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+            <h3 class="text-sm font-bold mb-3">📊 زمان صرف‌شده به تفکیک دسته (دقیقه)</h3>
+            <div class="relative h-56 w-full">
+              <canvas id="dailyCategoryBarCanvas"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         تب ۲: گزارش هفتگی و ماهانه
+         ================================================================= -->
+    <section id="tab-reports" class="view-section hidden space-y-5">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 id="reportTitle" class="text-base font-extrabold">📊 گزارش هفتگی (۷ روز گذشته)</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">تحلیل روند انجام کارها، مقایسه ساعات دسته‌بندی‌ها و الگوی خواب هفته</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
+            <button type="button" id="period7Btn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm transition">هفتگی (۷ روز)</button>
+            <button type="button" id="period30Btn" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition">ماهانه (۳۰ روز)</button>
+          </div>
+          <button type="button" id="loadSampleBtn" class="px-3 py-2 rounded-xl text-xs font-bold bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 hover:bg-amber-200 dark:hover:bg-amber-900/60 transition">✨ بارگذاری داده نمونه (۱۰ روز)</button>
+          <button type="button" id="clearDailyDataBtn" class="px-3 py-2 rounded-xl text-xs font-bold bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 hover:bg-rose-200 dark:hover:bg-rose-900/60 transition">🗑️ پاک کردن داده‌های روزانه</button>
+        </div>
+      </div>
+
+      <!-- کارت‌های KPI دوره -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400"><span>میانگین پیشرفت</span><span>📈</span></div>
+          <div id="repAvgPercent" class="text-2xl font-extrabold mt-2 tabular">۰٪</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">میانگین درصد انجام کارهای روزانه</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400"><span>کل ساعت کار و شغل</span><span>💼</span></div>
+          <div id="repWorkHours" class="text-2xl font-extrabold mt-2 tabular">۰ ساعت</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">مجموع زمان کاری ثبت‌شده</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400"><span>کل ساعت رشد و یادگیری</span><span>📚</span></div>
+          <div id="repGrowthHours" class="text-2xl font-extrabold mt-2 tabular">۰ ساعت</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">مطالعه، مهارت و زبان</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400"><span>میانگین خواب</span><span>😴</span></div>
+          <div id="repAvgSleep" class="text-2xl font-extrabold mt-2 tabular">۰ ساعت</div>
+          <div id="repAvgSleepSub" class="text-xs text-slate-500 dark:text-slate-400 mt-1">در روزهای ثبت‌شده</div>
+        </div>
+      </div>
+
+      <!-- ماتریس تایم‌لاین ۷ روز گذشته -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-sm font-bold">🗓️ ماتریس تایم‌لاین ۷ روز گذشته</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">مقایسه بصری ۲۴ ساعت ۷ روز اخیر در کنار هم برای کشف الگوی خواب و فعالیت</p>
+          </div>
+          <div id="matrixLegend" class="flex flex-wrap gap-3 text-xs"></div>
+        </div>
+        <div class="overflow-x-auto pb-2">
+          <div id="weeklyMatrixContainer" class="min-w-[700px]"></div>
+        </div>
+      </div>
+
+      <!-- دو نمودار اصلی گزارش -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+          <h3 class="text-sm font-bold mb-3">📈 روند درصد انجام کارهای روزانه</h3>
+          <div class="relative h-64 w-full">
+            <canvas id="reportTrendCanvas"></canvas>
+          </div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+          <h3 class="text-sm font-bold mb-3">⚖️ مقایسه ساعات به تفکیک دسته‌بندی</h3>
+          <div class="relative h-64 w-full">
+            <canvas id="reportCompareCanvas"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- جدول عملکرد تفکیکی هر کار -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+        <h3 class="text-sm font-bold mb-3">📋 جدول عملکرد تفکیکی کارها</h3>
+        <div class="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-xl">
+          <table class="w-full text-right text-xs">
+            <thead class="bg-slate-50 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+              <tr>
+                <th class="py-2.5 px-3 font-bold">نام کار</th>
+                <th class="py-2.5 px-3 font-bold">دسته‌بندی</th>
+                <th class="py-2.5 px-3 font-bold">تعداد روز انجام‌شده</th>
+                <th class="py-2.5 px-3 font-bold">نرخ انجام ٪</th>
+                <th class="py-2.5 px-3 font-bold">مجموع زمان</th>
+              </tr>
+            </thead>
+            <tbody id="reportTaskTableBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         تب ۳: مدیریت کارها و پشتیبان‌گیری
+         ================================================================= -->
+    <section id="tab-manage" class="view-section hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- مدیریت دسته‌بندی‌ها -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+          <h2 class="text-sm font-bold mb-4">🗂️ مدیریت دسته‌بندی‌ها</h2>
+          <form id="categoryForm" class="flex flex-wrap sm:flex-nowrap gap-2 mb-4 items-end">
+            <input type="hidden" id="catEditId" value="" />
+            <div class="flex-1 min-w-[140px]">
+              <label for="catNameInput" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">نام دسته‌بندی</label>
+              <input type="text" id="catNameInput" placeholder="مثلاً: پروژه‌های جانبی" required class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label for="catColorInput" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">رنگ</label>
+              <input type="color" id="catColorInput" value="#4f46e5" class="w-10 h-9 p-0.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer" />
+            </div>
+            <div class="flex gap-1.5">
+              <button type="submit" id="catSubmitBtn" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition">افزودن</button>
+              <button type="button" id="catCancelBtn" class="hidden px-3 py-2 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-700">✕</button>
+            </div>
+          </form>
+          <div id="manageCategoriesList" class="space-y-2"></div>
+        </div>
+
+        <!-- مدیریت کارها -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+          <h2 class="text-sm font-bold mb-4">✅ مدیریت کارها و ترتیب نمایش</h2>
+          <form id="taskForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2 mb-4 items-end">
+            <input type="hidden" id="taskEditId" value="" />
+            <div class="sm:col-span-5">
+              <label for="taskNameInput" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">نام کار</label>
+              <input type="text" id="taskNameInput" placeholder="مثلاً: تمرین مدیتیشن" required class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div class="sm:col-span-4">
+              <label for="taskCatSelect" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">دسته‌بندی</label>
+              <select id="taskCatSelect" class="w-full px-2.5 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-indigo-500"></select>
+            </div>
+            <div class="sm:col-span-3 flex gap-1.5 items-center">
+              <input type="color" id="taskColorInput" value="#4f46e5" title="رنگ کار" class="w-9 h-9 p-0.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer shrink-0" />
+              <button type="submit" id="taskSubmitBtn" class="flex-1 px-3 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition">افزودن</button>
+              <button type="button" id="taskCancelBtn" class="hidden px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-700">✕</button>
+            </div>
+          </form>
+          <div id="manageTasksList" class="space-y-2 max-h-[420px] overflow-y-auto pl-1"></div>
+        </div>
+      </div>
+
+      <!-- پشتیبان‌گیری و بازیابی -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+        <h2 class="text-sm font-bold mb-1">💾 پشتیبان‌گیری، بازیابی و تنظیمات</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">برای انتقال اطلاعات به دستگاه دیگر یا نگهداری امن، از فایل JSON خروجی بگیرید.</p>
+        <div class="flex flex-wrap gap-2.5">
+          <button type="button" id="exportJsonBtn" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">⬇️ دانلود فایل پشتیبان (JSON)</button>
+          <label class="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 cursor-pointer transition">
+            ⬆️ بازیابی از فایل JSON
+            <input type="file" id="importJsonInput" accept=".json,application/json" class="hidden" />
+          </label>
+          <button type="button" id="resetDefaultsBtn" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 hover:bg-rose-200 dark:hover:bg-rose-900/60 transition">🔄 بازگردانی به تنظیمات پیش‌فرض</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================== فوتر: حریم خصوصی، طراح و درخواست شخصی‌سازی ======================== -->
+  <footer class="mt-8 pb-6 px-4">
+    <div class="max-w-7xl mx-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
+      <!-- کارت دعوت به تماس برای شخصی‌سازی و گسترش -->
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-gradient-to-l from-indigo-50 via-white to-violet-50 dark:from-indigo-950/40 dark:via-slate-900 dark:to-violet-950/30 border border-indigo-100 dark:border-indigo-900/50 rounded-xl p-4">
+        <div class="space-y-1">
+          <div class="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+            <span>🚀</span>
+            <span>نیاز به نسخه اختصاصی یا امکانات بیشتر دارید؟</span>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            در صورت نیاز به شخصی‌سازی و گسترش برنامه می‌توانید با ما در تماس باشید.
+          </p>
+        </div>
+        <a href="https://seolands.ir" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm shadow-indigo-500/20 transition shrink-0">
+          <span>تماس و سفارش شخصی‌سازی</span>
+          <span dir="ltr" class="opacity-90">(seolands.ir)</span>
+        </a>
+      </div>
+
+      <!-- ردیف پایین: حریم خصوصی + اعتبار طراح -->
+      <div class="flex flex-col md:flex-row items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
+        <p class="text-center md:text-right leading-relaxed">
+          🔒 تمام اطلاعات شما فقط روی مرورگر دستگاه خودتان ذخیره می‌شود و به هیچ سروری ارسال نمی‌گردد. برای نگهداری دائمی از دکمه پشتیبان‌گیری (JSON) استفاده کنید.
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-2 shrink-0 font-semibold text-slate-700 dark:text-slate-300">
+          <span>طراح: <strong class="text-slate-900 dark:text-white">پدرام رضایی سیروس</strong></span>
+          <span class="text-slate-300 dark:text-slate-700">|</span>
+          <a href="https://seolands.ir" target="_blank" rel="noopener noreferrer" dir="ltr" class="text-indigo-600 dark:text-indigo-400 hover:underline font-bold">
+            seolands.ir
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ======================== مودال تایید اختصاصی (جایگزین confirm) ======================== -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <strong id="confirmTitle" class="text-sm font-bold">تایید عملیات</strong>
+        <button type="button" id="confirmCloseX" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs">✕</button>
+      </div>
+      <div class="p-5">
+        <p id="confirmMessage" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+      </div>
+      <div class="px-5 py-3 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
+        <button type="button" id="confirmCancelBtn" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">انصراف</button>
+        <button type="button" id="confirmOkBtn" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white">تایید</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ظرف پیام‌های شناور Toast -->
+  <div id="toastContainer" class="fixed bottom-4 left-4 z-50 flex flex-col gap-2 max-w-xs"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. ثابت‌ها و ابزارهای کمکی تاریخ شمسی و زمان
+      // =========================================================================
+      const STORAGE_KEY = 'rooznegar_public_planner_v1';
+      const FA_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+
+      function toFa(val) {
+        return String(val).replace(/\d/g, (d) => FA_DIGITS[Number(d)]);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function uid(prefix) {
+        return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function getDateKey(dateObj) {
+        const d = dateObj || new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function parseDateKey(key) {
+        const [y, m, d] = key.split('-').map(Number);
+        return new Date(y, m - 1, d, 12, 0, 0);
+      }
+
+      function shiftDateKey(key, offsetDays) {
+        const d = parseDateKey(key);
+        d.setDate(d.getDate() + offsetDays);
+        return getDateKey(d);
+      }
+
+      function formatJalaliFull(dateKey) {
+        try {
+          return new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            weekday: 'long',
+          }).format(parseDateKey(dateKey));
+        } catch (e) {
+          return dateKey;
+        }
+      }
+
+      function formatJalaliShort(dateKey) {
+        try {
+          return new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+            month: 'short',
+            day: 'numeric',
+          }).format(parseDateKey(dateKey));
+        } catch (e) {
+          return dateKey;
+        }
+      }
+
+      function formatJalaliWeekday(dateKey) {
+        try {
+          return new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+            weekday: 'long',
+          }).format(parseDateKey(dateKey));
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function minsToTimeStr(mins) {
+        const c = Math.max(0, Math.min(1440, Math.round(mins)));
+        if (c === 1440) return '24:00';
+        const h = String(Math.floor(c / 60)).padStart(2, '0');
+        const m = String(c % 60).padStart(2, '0');
+        return `${h}:${m}`;
+      }
+
+      function minsToInputVal(mins) {
+        const c = Math.max(0, Math.min(1440, Math.round(mins)));
+        if (c === 1440) return '00:00';
+        const h = String(Math.floor(c / 60)).padStart(2, '0');
+        const m = String(c % 60).padStart(2, '0');
+        return `${h}:${m}`;
+      }
+
+      function timeStrToMins(str, isEnd) {
+        if (!str || str.indexOf(':') === -1) return 0;
+        const [h, m] = str.split(':').map(Number);
+        const total = (h * 60) + (m || 0);
+        if (isEnd && total === 0) return 1440;
+        return Math.max(0, Math.min(1440, total));
+      }
+
+      function formatDuration(mins) {
+        const total = Math.max(0, Math.round(mins));
+        if (total === 0) return '۰ ساعت';
+        const h = Math.floor(total / 60);
+        const m = total % 60;
+        if (h > 0 && m > 0) return `${toFa(h)} ساعت و ${toFa(m)} د`;
+        if (h > 0) return `${toFa(h)} ساعت`;
+        return `${toFa(m)} دقیقه`;
+      }
+
+      function formatHoursDecimal(mins) {
+        const hrs = Math.round((mins / 60) * 10) / 10;
+        return `${toFa(hrs)} ساعت`;
+      }
+
+      // =========================================================================
+      // 2. داده‌های پیش‌فرض عمومی برای انتشار همگانی
+      // =========================================================================
+      function createDefaultState() {
+        return {
+          theme: 'light',
+          categories: [
+            { id: 'cat_work', name: 'کار و شغل', group: 'work', color: '#4f46e5' },
+            { id: 'cat_growth', name: 'رشد شخصی و یادگیری', group: 'growth', color: '#10b981' },
+            { id: 'cat_health', name: 'سلامتی و روتین روزانه', group: 'health', color: '#f59e0b' },
+            { id: 'cat_leisure', name: 'تفریح و زندگی شخصی', group: 'leisure', color: '#f43f5e' },
+          ],
+          tasks: [
+            // کار و شغل (indigo)
+            { id: 't_main_work', categoryId: 'cat_work', title: 'انجام تسک‌های اصلی', color: '#4f46e5' },
+            { id: 't_meetings', categoryId: 'cat_work', title: 'جلسات و هماهنگی', color: '#4338ca' },
+            { id: 't_email', categoryId: 'cat_work', title: 'ایمیل و پیگیری', color: '#6366f1' },
+            { id: 't_planning', categoryId: 'cat_work', title: 'برنامه‌ریزی شغلی', color: '#3730a3' },
+
+            // رشد شخصی و یادگیری (emerald)
+            { id: 't_reading', categoryId: 'cat_growth', title: 'مطالعه کتاب', color: '#10b981' },
+            { id: 't_skill', categoryId: 'cat_growth', title: 'یادگیری مهارت جدید', color: '#059669' },
+            { id: 't_language', categoryId: 'cat_growth', title: 'تمرین زبان', color: '#34d399' },
+            { id: 't_writing', categoryId: 'cat_growth', title: 'نوشتن و ایده‌پردازی', color: '#047857' },
+
+            // سلامتی و روتین روزانه (amber)
+            { id: 't_sleep', categoryId: 'cat_health', title: 'خواب', color: '#f59e0b' },
+            { id: 't_exercise', categoryId: 'cat_health', title: 'ورزش و پیاده‌روی', color: '#d97706' },
+            { id: 't_rest_food', categoryId: 'cat_health', title: 'استراحت و تغذیه', color: '#fbbf24' },
+            { id: 't_meditation', categoryId: 'cat_health', title: 'مراقبه و آرامش', color: '#b45309' },
+
+            // تفریح و زندگی شخصی (rose)
+            { id: 't_family', categoryId: 'cat_leisure', title: 'وقت با خانواده و دوستان', color: '#f43f5e' },
+            { id: 't_movies', categoryId: 'cat_leisure', title: 'فیلم و سریال', color: '#e11d48' },
+            { id: 't_chores', categoryId: 'cat_leisure', title: 'کارهای خانه و خرید', color: '#fb7185' },
+            { id: 't_free_fun', categoryId: 'cat_leisure', title: 'تفریح آزاد', color: '#be123c' },
+          ],
+          logs: {},
+          timeline: {},
+          notes: {},
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed.categories) || !Array.isArray(parsed.tasks)) {
+            return createDefaultState();
+          }
+          return {
+            theme: parsed.theme || 'light',
+            categories: parsed.categories,
+            tasks: parsed.tasks,
+            logs: parsed.logs || {},
+            timeline: parsed.timeline || {},
+            notes: parsed.notes || {},
+          };
+        } catch (err) {
+          return createDefaultState();
+        }
+      }
+
+      let state = loadState();
+      let selectedDate = getDateKey();
+      let activeTab = 'daily';
+      let reportDays = 7;
+      let charts = {};
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          showToast('خطا در ذخیره داده‌ها در مرورگر', 'error');
+        }
+      }
+
+      // =========================================================================
+      // 3. پیام‌های Toast و مودال تایید اختصاصی
+      // =========================================================================
+      function showToast(msg, type = 'success') {
+        const container = document.getElementById('toastContainer');
+        const colors = {
+          success: 'bg-emerald-600',
+          error: 'bg-rose-600',
+          warning: 'bg-amber-600',
+        };
+        const el = document.createElement('div');
+        el.className = `px-4 py-2.5 rounded-xl text-xs font-bold text-white shadow-lg transition-opacity duration-200 ${colors[type] || 'bg-slate-800'}`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.classList.add('opacity-0');
+          setTimeout(() => el.remove(), 220);
+        }, 2800);
+      }
+
+      let confirmCallback = null;
+      function showConfirm(title, message, onConfirm) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        confirmCallback = onConfirm;
+        const modal = document.getElementById('confirmModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeConfirm() {
+        const modal = document.getElementById('confirmModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        confirmCallback = null;
+      }
+
+      // =========================================================================
+      // 4. توابع کمکی داده‌ها و همگام‌سازی
+      // =========================================================================
+      function getCategory(catId) {
+        return state.categories.find((c) => c.id === catId) || null;
+      }
+
+      function getTask(taskId) {
+        return state.tasks.find((t) => t.id === taskId) || null;
+      }
+
+      function getCategoryGroup(cat) {
+        if (!cat) return 'leisure';
+        if (cat.group) return cat.group;
+        if (cat.id === 'cat_work') return 'work';
+        if (cat.id === 'cat_growth') return 'growth';
+        if (cat.id === 'cat_health') return 'health';
+        return 'leisure';
+      }
+
+      function getTaskLog(dateKey, taskId) {
+        return (state.logs[dateKey] && state.logs[dateKey][taskId]) || { completed: false, minutes: 0 };
+      }
+
+      function setTaskLog(dateKey, taskId, patch) {
+        if (!state.logs[dateKey]) state.logs[dateKey] = {};
+        const prev = getTaskLog(dateKey, taskId);
+        state.logs[dateKey][taskId] = {
+          completed: patch.completed !== undefined ? Boolean(patch.completed) : prev.completed,
+          minutes: patch.minutes !== undefined ? Math.max(0, Math.round(Number(patch.minutes) || 0)) : prev.minutes,
+        };
+        saveState();
+      }
+
+      function getTimelineBlocks(dateKey) {
+        const arr = state.timeline[dateKey] || [];
+        return [...arr].sort((a, b) => a.startMin - b.startMin);
+      }
+
+      function findOverlap(dateKey, startMin, endMin, ignoreId) {
+        return getTimelineBlocks(dateKey).find(
+          (b) => b.id !== ignoreId && startMin < b.endMin && endMin > b.startMin
+        ) || null;
+      }
+
+      function syncTaskFromTimeline(dateKey, taskId, deltaMins) {
+        if (!taskId) return;
+        const blocksForTask = getTimelineBlocks(dateKey).filter((b) => b.taskId === taskId);
+        const tlTotalMins = blocksForTask.reduce((acc, b) => acc + (b.endMin - b.startMin), 0);
+        const prev = getTaskLog(dateKey, taskId);
+
+        if (deltaMins > 0) {
+          setTaskLog(dateKey, taskId, {
+            completed: true,
+            minutes: Math.max(tlTotalMins, prev.minutes + deltaMins),
+          });
+        } else {
+          setTaskLog(dateKey, taskId, {
+            minutes: Math.max(tlTotalMins, prev.minutes + deltaMins),
+          });
+        }
+      }
+
+      function computeDayStats(dateKey) {
+        let doneCount = 0;
+        let totalMins = 0;
+        let workMins = 0;
+        let growthMins = 0;
+        let healthMins = 0;
+        let leisureMins = 0;
+        const catMins = {};
+
+        state.categories.forEach((c) => { catMins[c.id] = 0; });
+
+        state.tasks.forEach((t) => {
+          const lg = getTaskLog(dateKey, t.id);
+          if (lg.completed) doneCount++;
+          const m = lg.minutes || 0;
+          totalMins += m;
+          const cat = getCategory(t.categoryId);
+          if (cat) catMins[cat.id] = (catMins[cat.id] || 0) + m;
+          const grp = getCategoryGroup(cat);
+          if (grp === 'work') workMins += m;
+          else if (grp === 'growth') growthMins += m;
+          else if (grp === 'health') healthMins += m;
+          else leisureMins += m;
+        });
+
+        // محاسبه بلوک‌های دلخواه تایم‌لاین (بدون taskId)
+        getTimelineBlocks(dateKey)
+          .filter((b) => !b.taskId)
+          .forEach((b) => {
+            const m = Math.max(0, b.endMin - b.startMin);
+            totalMins += m;
+            const cat = getCategory(b.categoryId);
+            if (cat) catMins[cat.id] = (catMins[cat.id] || 0) + m;
+            const grp = getCategoryGroup(cat);
+            if (grp === 'work') workMins += m;
+            else if (grp === 'growth') growthMins += m;
+            else if (grp === 'health') healthMins += m;
+            else leisureMins += m;
+          });
+
+        const totalCount = state.tasks.length;
+        const percent = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
+        return { totalCount, doneCount, percent, totalMins, workMins, growthMins, healthMins, leisureMins, catMins };
+      }
+
+      // =========================================================================
+      // 5. تم روشن/تاریک و ناوبری تب‌ها
+      // =========================================================================
+      function applyTheme(theme) {
+        state.theme = theme;
+        document.documentElement.classList.toggle('dark', theme === 'dark');
+        document.getElementById('themeToggleBtn').textContent = theme === 'dark' ? '☀️' : '🌙';
+        saveState();
+      }
+
+      function switchTab(tabName) {
+        activeTab = tabName;
+        document.querySelectorAll('.nav-tab[data-tab]').forEach((btn) => {
+          const isActive = btn.dataset.tab === tabName;
+          btn.className = isActive
+            ? 'nav-tab flex-1 md:flex-none px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm'
+            : 'nav-tab flex-1 md:flex-none px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+        });
+        document.querySelectorAll('.view-section').forEach((sec) => {
+          sec.classList.toggle('hidden', sec.id !== `tab-${tabName}`);
+        });
+
+        if (tabName === 'daily') renderDaily();
+        else if (tabName === 'reports') renderReports();
+        else if (tabName === 'manage') renderManage();
+      }
+
+      // =========================================================================
+      // 6. رندر تب ۱: داشبورد و تایم‌لاین ۲۴ ساعته روزانه
+      // =========================================================================
+      function renderDaily() {
+        document.getElementById('jalaliDateDisplay').textContent = formatJalaliFull(selectedDate);
+        document.getElementById('gregorianDateSub').textContent = selectedDate;
+        document.getElementById('datePickerInput').value = selectedDate;
+        document.getElementById('dailyNoteInput').value = state.notes[selectedDate] || '';
+
+        const stats = computeDayStats(selectedDate);
+        document.getElementById('kpiPercent').textContent = `${toFa(stats.percent)}٪`;
+        document.getElementById('kpiPercentBar').style.width = `${stats.percent}%`;
+        document.getElementById('kpiDoneCount').textContent = `${toFa(stats.doneCount)} / ${toFa(stats.totalCount)}`;
+        document.getElementById('kpiTotalHours').textContent = formatDuration(stats.totalMins);
+        document.getElementById('kpiTotalMins').textContent = `${toFa(stats.totalMins)} دقیقه ثبت‌شده`;
+        document.getElementById('kpiFocusVsLeisure').textContent = `${formatHoursDecimal(stats.workMins + stats.growthMins)} / ${formatHoursDecimal(stats.leisureMins)}`;
+
+        renderTimelineSection();
+        renderChecklist();
+        renderDailyCharts(stats);
+      }
+
+      function renderTimelineSection() {
+        // ساخت خط‌کش 00 تا 24
+        const ruler = document.getElementById('timelineRuler');
+        if (!ruler.dataset.ready) {
+          let html = '';
+          for (let h = 0; h <= 24; h++) {
+            const pct = (h / 24) * 100;
+            const trans = h === 0 ? 'translate-x-0' : h === 24 ? '-translate-x-full' : '-translate-x-1/2';
+            const label = h % 2 === 0 ? String(h).padStart(2, '0') : '';
+            html += `<span class="absolute top-0 ${trans}" style="left:${pct}%">${label}</span>`;
+          }
+          ruler.innerHTML = html;
+          ruler.dataset.ready = '1';
+        }
+
+        const blocks = getTimelineBlocks(selectedDate);
+
+        // نوار خلاصه ۲۴ ساعته
+        let wMin = 0, gMin = 0, hMin = 0, lMin = 0;
+        blocks.forEach((b) => {
+          const d = Math.max(0, b.endMin - b.startMin);
+          const grp = getCategoryGroup(getCategory(b.categoryId));
+          if (grp === 'work') wMin += d;
+          else if (grp === 'growth') gMin += d;
+          else if (grp === 'health') hMin += d;
+          else lMin += d;
+        });
+        const logged = Math.min(1440, wMin + gMin + hMin + lMin);
+        const freeMin = Math.max(0, 1440 - logged);
+
+        document.getElementById('sumWorkText').textContent = formatDuration(wMin);
+        document.getElementById('sumGrowthText').textContent = formatDuration(gMin);
+        document.getElementById('sumHealthText').textContent = formatDuration(hMin);
+        document.getElementById('sumLeisureText').textContent = formatDuration(lMin);
+        document.getElementById('sumFreeText').textContent = formatDuration(freeMin);
+
+        document.getElementById('segWork').style.width = `${(wMin / 1440) * 100}%`;
+        document.getElementById('segGrowth').style.width = `${(gMin / 1440) * 100}%`;
+        document.getElementById('segHealth').style.width = `${(hMin / 1440) * 100}%`;
+        document.getElementById('segLeisure').style.width = `${(lMin / 1440) * 100}%`;
+
+        // رندر بلوک‌های گرافیکی روی ریل
+        const layer = document.getElementById('timelineBlocksLayer');
+        layer.innerHTML = blocks.map((b) => {
+          const left = (b.startMin / 1440) * 100;
+          const width = ((b.endMin - b.startMin) / 1440) * 100;
+          const dur = b.endMin - b.startMin;
+          const tip = `${b.title} | ${toFa(minsToTimeStr(b.startMin))} تا ${toFa(minsToTimeStr(b.endMin))} (${formatDuration(dur)})${b.note ? ' — ' + b.note : ''}`;
+          return `
+            <div class="tl-block absolute top-1.5 bottom-1.5 rounded-lg text-white px-1.5 flex flex-col items-center justify-center overflow-hidden border border-white/30 shadow-sm cursor-pointer hover:brightness-110 transition-all text-center"
+                 data-block-id="${b.id}" title="${escapeHtml(tip)}" dir="rtl"
+                 style="left:${left}%; width:${width}%; background-color:${b.color || '#4f46e5'};">
+              <div class="text-[11px] font-bold leading-tight truncate max-w-full">${escapeHtml(b.title)}</div>
+              ${width > 4 ? `<div class="text-[9.5px] opacity-90 truncate tabular">${formatDuration(dur)}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+
+        populateActivitySelect();
+
+        // رندر جدول متنی
+        const tbody = document.getElementById('timelineTableBody');
+        if (blocks.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400">هنوز بازه‌ای برای این روز ثبت نشده است. روی نوار بالا بکشید یا از فرم بالا اضافه کنید.</td></tr>`;
+        } else {
+          tbody.innerHTML = blocks.map((b) => {
+            const cat = getCategory(b.categoryId);
+            const dur = b.endMin - b.startMin;
+            return `
+              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+                <td class="py-2.5 px-3 font-bold tabular">${toFa(minsToTimeStr(b.startMin))}</td>
+                <td class="py-2.5 px-3 font-bold tabular">${toFa(minsToTimeStr(b.endMin))}</td>
+                <td class="py-2.5 px-3 tabular">${formatDuration(dur)}</td>
+                <td class="py-2.5 px-3 font-bold">
+                  <span class="inline-flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${b.color || '#4f46e5'}"></span>
+                    ${escapeHtml(b.title)}
+                  </span>
+                </td>
+                <td class="py-2.5 px-3">
+                  <span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold" style="background:${(cat ? cat.color : '#64748b')}22; color:${cat ? cat.color : '#64748b'};">
+                    ${escapeHtml(cat ? cat.name : 'دلخواه')}
+                  </span>
+                </td>
+                <td class="py-2.5 px-3 text-slate-500 dark:text-slate-400 max-w-[180px] truncate">${escapeHtml(b.note || '—')}</td>
+                <td class="py-2.5 px-3 whitespace-nowrap space-x-1 space-x-reverse">
+                  <button type="button" data-tl-edit="${b.id}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">ویرایش</button>
+                  <button type="button" data-tl-del="${b.id}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 hover:bg-rose-200">حذف</button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+      }
+
+      function populateActivitySelect() {
+        const sel = document.getElementById('tlActivitySelect');
+        const prev = sel.value;
+        let html = state.categories.map((cat) => {
+          const list = state.tasks.filter((t) => t.categoryId === cat.id);
+          if (!list.length) return '';
+          return `<optgroup label="${escapeHtml(cat.name)}">` +
+            list.map((t) => `<option value="${t.id}">${escapeHtml(t.title)}</option>`).join('') +
+            `</optgroup>`;
+        }).join('');
+        html += `<option value="__custom__">✏️ عنوان دلخواه...</option>`;
+        sel.innerHTML = html;
+        if (prev && [...sel.options].some((o) => o.value === prev)) {
+          sel.value = prev;
+        }
+      }
+
+      function startEditTimelineBlock(blockId) {
+        const block = getTimelineBlocks(selectedDate).find((b) => b.id === blockId);
+        if (!block) return;
+        document.getElementById('tlEditId').value = block.id;
+        document.getElementById('tlStart').value = minsToInputVal(block.startMin);
+        document.getElementById('tlEnd').value = minsToInputVal(block.endMin);
+        document.getElementById('tlNote').value = block.note || '';
+
+        const sel = document.getElementById('tlActivitySelect');
+        if (block.taskId && [...sel.options].some((o) => o.value === block.taskId)) {
+          sel.value = block.taskId;
+          document.getElementById('tlCustomTitleWrap').classList.add('hidden');
+          document.getElementById('tlNoteWrap').classList.remove('hidden');
+        } else {
+          sel.value = '__custom__';
+          document.getElementById('tlCustomTitle').value = block.title || '';
+          document.getElementById('tlCustomTitleWrap').classList.remove('hidden');
+          document.getElementById('tlNoteWrap').classList.add('hidden');
+        }
+
+        document.getElementById('tlSubmitBtn').textContent = 'ذخیره';
+        document.getElementById('tlDeleteEditBtn').classList.remove('hidden');
+        document.getElementById('tlCancelEditBtn').classList.remove('hidden');
+        document.getElementById('timelineForm').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      function resetTimelineForm() {
+        document.getElementById('tlEditId').value = '';
+        document.getElementById('tlNote').value = '';
+        document.getElementById('tlCustomTitle').value = '';
+        document.getElementById('tlSubmitBtn').textContent = '+ افزودن';
+        document.getElementById('tlDeleteEditBtn').classList.add('hidden');
+        document.getElementById('tlCancelEditBtn').classList.add('hidden');
+      }
+
+      function deleteTimelineBlock(blockId) {
+        const list = state.timeline[selectedDate] || [];
+        const idx = list.findIndex((b) => b.id === blockId);
+        if (idx === -1) return;
+        const removed = list[idx];
+        const dur = removed.endMin - removed.startMin;
+        list.splice(idx, 1);
+        saveState();
+        if (removed.taskId) syncTaskFromTimeline(selectedDate, removed.taskId, -dur);
+        if (document.getElementById('tlEditId').value === blockId) resetTimelineForm();
+        showToast('بازه زمانی حذف شد');
+        renderDaily();
+      }
+
+      // تعامل کشیدن با ماوس و لمس روی نوار ۲۴ ساعته
+      function initTimelineDrag() {
+        const track = document.getElementById('timelineTrack');
+        const preview = document.getElementById('timelineDragPreview');
+        const badge = document.getElementById('timelineDragBadge');
+        let dragging = false;
+        let anchorMin = 0;
+        let currentMin = 0;
+
+        function xToSnapMin(clientX) {
+          const rect = track.getBoundingClientRect();
+          const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+          return Math.round((ratio * 1440) / 15) * 15;
+        }
+
+        function updatePreview() {
+          const s = Math.min(anchorMin, currentMin);
+          const e = Math.max(anchorMin, currentMin);
+          if (e - s < 15) {
+            preview.classList.add('hidden');
+            preview.classList.remove('flex');
+            return;
+          }
+          preview.classList.remove('hidden');
+          preview.classList.add('flex');
+          preview.style.left = `${(s / 1440) * 100}%`;
+          preview.style.width = `${((e - s) / 1440) * 100}%`;
+          badge.textContent = `${toFa(minsToTimeStr(s))} تا ${toFa(minsToTimeStr(e))} (${formatDuration(e - s)})`;
+        }
+
+        track.addEventListener('pointerdown', (ev) => {
+          if (ev.target.closest('.tl-block')) return;
+          dragging = true;
+          anchorMin = xToSnapMin(ev.clientX);
+          currentMin = anchorMin;
+          try { track.setPointerCapture(ev.pointerId); } catch (e) {}
+          updatePreview();
+        });
+
+        track.addEventListener('pointermove', (ev) => {
+          if (!dragging) return;
+          currentMin = xToSnapMin(ev.clientX);
+          updatePreview();
+        });
+
+        function finish(ev) {
+          if (!dragging) return;
+          dragging = false;
+          try { track.releasePointerCapture(ev.pointerId); } catch (e) {}
+          preview.classList.add('hidden');
+          preview.classList.remove('flex');
+
+          let s = Math.min(anchorMin, currentMin);
+          let e = Math.max(anchorMin, currentMin);
+          if (e - s < 15) e = Math.min(1440, s + 60);
+
+          resetTimelineForm();
+          document.getElementById('tlStart').value = minsToInputVal(s);
+          document.getElementById('tlEnd').value = minsToInputVal(e);
+          document.getElementById('tlActivitySelect').focus();
+          showToast(`بازه ${toFa(minsToTimeStr(s))} تا ${toFa(minsToTimeStr(e))} انتخاب شد — فعالیت را ثبت کنید`, 'warning');
+        }
+
+        track.addEventListener('pointerup', finish);
+        track.addEventListener('pointercancel', () => {
+          dragging = false;
+          preview.classList.add('hidden');
+          preview.classList.remove('flex');
+        });
+      }
+
+      // رندر چک‌لیست روزانه
+      function renderChecklist() {
+        const container = document.getElementById('dailyChecklistContainer');
+        container.innerHTML = state.categories.map((cat) => {
+          const catTasks = state.tasks.filter((t) => t.categoryId === cat.id);
+          const doneInCat = catTasks.filter((t) => getTaskLog(selectedDate, t.id).completed).length;
+
+          const rows = catTasks.length === 0
+            ? `<div class="p-4 text-center text-xs text-slate-400">کاری در این دسته تعریف نشده است.</div>`
+            : catTasks.map((t) => {
+                const lg = getTaskLog(selectedDate, t.id);
+                return `
+                  <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 dark:border-slate-800 ${lg.completed ? 'bg-emerald-50/50 dark:bg-emerald-950/20' : ''}">
+                    <div class="flex items-center gap-3 min-w-[170px] flex-1">
+                      <button type="button" data-chk-toggle="${t.id}" aria-label="تغییر وضعیت انجام"
+                              class="w-5 h-5 rounded-md border-2 flex items-center justify-center text-xs font-extrabold transition shrink-0 ${lg.completed ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900'}">
+                        ${lg.completed ? '✓' : ''}
+                      </button>
+                      <div>
+                        <div class="text-xs sm:text-sm font-semibold ${lg.completed ? 'line-through text-slate-400' : ''}">${escapeHtml(t.title)}</div>
+                        ${lg.minutes > 0 ? `<div class="text-[11px] text-slate-500 dark:text-slate-400 tabular">⏱ ${formatDuration(lg.minutes)}</div>` : ''}
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" data-chk-add="${t.id}" data-mins="15" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 tabular">+۱۵ د</button>
+                      <button type="button" data-chk-add="${t.id}" data-mins="30" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 tabular">+۳۰ د</button>
+                      <input type="number" min="0" max="1440" data-chk-input="${t.id}" value="${lg.minutes}" class="w-16 px-2 py-1 rounded-lg text-center text-xs font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-indigo-500 tabular" />
+                      <span class="text-[11px] text-slate-400">دقیقه</span>
+                    </div>
+                  </div>
+                `;
+              }).join('');
+
+          return `
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+              <div class="px-4 py-3 bg-slate-50 dark:bg-slate-800/60 flex items-center justify-between">
+                <div class="flex items-center gap-2 font-bold text-sm">
+                  <span class="w-3 h-3 rounded-full" style="background:${cat.color}"></span>
+                  <span>${escapeHtml(cat.name)}</span>
+                </div>
+                <span class="text-xs font-bold text-slate-500 dark:text-slate-400 tabular">${toFa(doneInCat)} / ${toFa(catTasks.length)}</span>
+              </div>
+              <div>${rows}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // رندر نمودارهای روزانه
+      function getChartColors() {
+        const dark = state.theme === 'dark';
+        return {
+          text: dark ? '#cbd5e1' : '#334155',
+          grid: dark ? 'rgba(148,163,184,0.14)' : 'rgba(148,163,184,0.25)',
+          empty: dark ? '#1e293b' : '#e2e8f0',
+        };
+      }
+
+      function renderDailyCharts(stats) {
+        if (typeof Chart === 'undefined') return;
+        const c = getChartColors();
+
+        if (charts.dailyDoughnut) charts.dailyDoughnut.destroy();
+        const ctx1 = document.getElementById('dailyDoughnutCanvas').getContext('2d');
+        const remain = Math.max(0, stats.totalCount - stats.doneCount);
+        charts.dailyDoughnut = new Chart(ctx1, {
+          type: 'doughnut',
+          data: {
+            labels: ['انجام‌شده', 'باقی‌مانده'],
+            datasets: [{
+              data: stats.totalCount > 0 ? [stats.doneCount, remain] : [0, 1],
+              backgroundColor: ['#10b981', c.empty],
+              borderWidth: 0,
+            }],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '68%',
+            plugins: {
+              legend: { position: 'bottom', labels: { color: c.text, font: { family: 'Vazirmatn', size: 12 } } },
+            },
+          },
+        });
+
+        if (charts.dailyCatBar) charts.dailyCatBar.destroy();
+        const ctx2 = document.getElementById('dailyCategoryBarCanvas').getContext('2d');
+        charts.dailyCatBar = new Chart(ctx2, {
+          type: 'bar',
+          data: {
+            labels: state.categories.map((cat) => cat.name),
+            datasets: [{
+              label: 'دقیقه',
+              data: state.categories.map((cat) => stats.catMins[cat.id] || 0),
+              backgroundColor: state.categories.map((cat) => cat.color),
+              borderRadius: 8,
+            }],
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { grid: { color: c.grid }, ticks: { color: c.text, font: { family: 'Vazirmatn' } } },
+              y: { grid: { display: false }, ticks: { color: c.text, font: { family: 'Vazirmatn', size: 11 } } },
+            },
+          },
+        });
+      }
+
+      // =========================================================================
+      // 7. رندر تب ۲: گزارش هفتگی و ماهانه + ماتریس ۷ روزه
+      // =========================================================================
+      function renderReports() {
+        document.getElementById('reportTitle').textContent = reportDays === 7 ? '📊 گزارش هفتگی (۷ روز گذشته)' : '📊 گزارش ماهانه (۳۰ روز گذشته)';
+        const activeCls = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm transition';
+        const idleCls = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition';
+        document.getElementById('period7Btn').className = reportDays === 7 ? activeCls : idleCls;
+        document.getElementById('period30Btn').className = reportDays === 30 ? activeCls : idleCls;
+
+        const today = getDateKey();
+        const keys = [];
+        for (let i = reportDays - 1; i >= 0; i--) keys.push(shiftDateKey(today, -i));
+
+        let sumPct = 0, totalWork = 0, totalGrowth = 0;
+        let sleepTotalMins = 0, sleepDays = 0;
+        const trendLabels = [];
+        const trendData = [];
+        const catTotals = {};
+        state.categories.forEach((c) => { catTotals[c.id] = 0; });
+
+        const taskStats = {};
+        state.tasks.forEach((t) => { taskStats[t.id] = { doneDays: 0, mins: 0 }; });
+
+        keys.forEach((dk) => {
+          const st = computeDayStats(dk);
+          sumPct += st.percent;
+          totalWork += st.workMins;
+          totalGrowth += st.growthMins;
+          trendLabels.push(formatJalaliShort(dk));
+          trendData.push(st.percent);
+
+          state.categories.forEach((c) => {
+            catTotals[c.id] = (catTotals[c.id] || 0) + (st.catMins[c.id] || 0);
+          });
+
+          const sleepLog = getTaskLog(dk, 't_sleep');
+          const sleepFromTl = getTimelineBlocks(dk)
+            .filter((b) => b.taskId === 't_sleep' || (b.title && b.title.includes('خواب')))
+            .reduce((acc, b) => acc + (b.endMin - b.startMin), 0);
+          const daySleep = Math.max(sleepLog.minutes || 0, sleepFromTl);
+          if (daySleep > 0) {
+            sleepTotalMins += daySleep;
+            sleepDays++;
+          }
+
+          state.tasks.forEach((t) => {
+            const lg = getTaskLog(dk, t.id);
+            if (lg.completed) taskStats[t.id].doneDays++;
+            taskStats[t.id].mins += lg.minutes || 0;
+          });
+        });
+
+        const avgPct = Math.round(sumPct / reportDays);
+        const avgSleepMins = sleepDays > 0 ? Math.round(sleepTotalMins / sleepDays) : 0;
+
+        document.getElementById('repAvgPercent').textContent = `${toFa(avgPct)}٪`;
+        document.getElementById('repWorkHours').textContent = formatHoursDecimal(totalWork);
+        document.getElementById('repGrowthHours').textContent = formatHoursDecimal(totalGrowth);
+        document.getElementById('repAvgSleep').textContent = formatHoursDecimal(avgSleepMins);
+        document.getElementById('repAvgSleepSub').textContent = sleepDays > 0 ? `بر اساس ${toFa(sleepDays)} روز ثبت‌شده` : 'هنوز خوابی ثبت نشده';
+
+        renderWeeklyMatrix();
+        renderReportCharts(trendLabels, trendData, catTotals);
+        renderReportTable(taskStats);
+      }
+
+      function renderWeeklyMatrix() {
+        const legend = document.getElementById('matrixLegend');
+        legend.innerHTML = state.categories.map((cat) => `
+          <span class="inline-flex items-center gap-1.5 font-semibold">
+            <span class="w-2.5 h-2.5 rounded-full" style="background:${cat.color}"></span>
+            <span>${escapeHtml(cat.name)}</span>
+          </span>
+        `).join('');
+
+        const container = document.getElementById('weeklyMatrixContainer');
+        const today = getDateKey();
+        const last7 = [];
+        for (let i = 6; i >= 0; i--) last7.push(shiftDateKey(today, -i));
+
+        let rulerTicks = '';
+        for (let h = 0; h <= 24; h += 3) {
+          const pct = (h / 24) * 100;
+          const trans = h === 0 ? 'translate-x-0' : h === 24 ? '-translate-x-full' : '-translate-x-1/2';
+          rulerTicks += `<span class="absolute top-0 ${trans}" style="left:${pct}%">${String(h).padStart(2, '0')}</span>`;
+        }
+
+        const rows = last7.map((dk) => {
+          const blocks = getTimelineBlocks(dk);
+          const blocksHtml = blocks.map((b) => {
+            const left = (b.startMin / 1440) * 100;
+            const width = ((b.endMin - b.startMin) / 1440) * 100;
+            const tip = `${b.title} | ${toFa(minsToTimeStr(b.startMin))} تا ${toFa(minsToTimeStr(b.endMin))} (${formatDuration(b.endMin - b.startMin)})`;
+            return `
+              <div class="absolute top-0.5 bottom-0.5 rounded-md border border-white/25 flex items-center justify-center overflow-hidden px-1 text-white text-[9.5px] font-bold"
+                   title="${escapeHtml(tip)}" dir="rtl"
+                   style="left:${left}%; width:${width}%; background:${b.color || '#4f46e5'};">
+                ${width > 6 ? escapeHtml(b.title) : ''}
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <div class="flex items-center gap-3 mb-2">
+              <div class="w-28 shrink-0">
+                <div class="text-xs font-bold">${formatJalaliWeekday(dk)}</div>
+                <div class="text-[11px] text-slate-400 tabular">${formatJalaliShort(dk)}</div>
+              </div>
+              <div class="flex-1 h-8 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 matrix-track-bg relative overflow-hidden" dir="ltr">
+                ${blocksHtml || '<span class="absolute inset-0 flex items-center justify-center text-[10px] text-slate-400" dir="rtl">داده‌ای ثبت نشده</span>'}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        container.innerHTML = `
+          <div class="flex items-center gap-3 mb-1">
+            <div class="w-28 shrink-0 text-[11px] text-slate-400">روز / ساعت</div>
+            <div class="flex-1 relative h-5 text-[10.5px] font-semibold text-slate-400 tabular" dir="ltr">${rulerTicks}</div>
+          </div>
+          ${rows}
+        `;
+      }
+
+      function renderReportCharts(labels, trendData, catTotals) {
+        if (typeof Chart === 'undefined') return;
+        const c = getChartColors();
+
+        if (charts.reportTrend) charts.reportTrend.destroy();
+        const ctx1 = document.getElementById('reportTrendCanvas').getContext('2d');
+        charts.reportTrend = new Chart(ctx1, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [{
+              label: 'درصد انجام کارها',
+              data: trendData,
+              borderColor: '#4f46e5',
+              backgroundColor: 'rgba(79, 70, 229, 0.14)',
+              fill: true,
+              tension: 0.32,
+              pointRadius: 4,
+            }],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { min: 0, max: 100, grid: { color: c.grid }, ticks: { color: c.text, callback: (v) => `${toFa(v)}٪` } },
+              x: { grid: { display: false }, ticks: { color: c.text, font: { family: 'Vazirmatn', size: 11 } } },
+            },
+          },
+        });
+
+        if (charts.reportCompare) charts.reportCompare.destroy();
+        const ctx2 = document.getElementById('reportCompareCanvas').getContext('2d');
+        charts.reportCompare = new Chart(ctx2, {
+          type: 'bar',
+          data: {
+            labels: state.categories.map((cat) => cat.name),
+            datasets: [{
+              label: 'ساعت',
+              data: state.categories.map((cat) => Math.round(((catTotals[cat.id] || 0) / 60) * 10) / 10),
+              backgroundColor: state.categories.map((cat) => cat.color),
+              borderRadius: 10,
+            }],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { grid: { color: c.grid }, ticks: { color: c.text } },
+              x: { grid: { display: false }, ticks: { color: c.text, font: { family: 'Vazirmatn', size: 11 } } },
+            },
+          },
+        });
+      }
+
+      function renderReportTable(taskStats) {
+        const tbody = document.getElementById('reportTaskTableBody');
+        tbody.innerHTML = state.tasks.map((t) => {
+          const cat = getCategory(t.categoryId);
+          const st = taskStats[t.id] || { doneDays: 0, mins: 0 };
+          const rate = Math.round((st.doneDays / reportDays) * 100);
+          return `
+            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+              <td class="py-2.5 px-3 font-bold">${escapeHtml(t.title)}</td>
+              <td class="py-2.5 px-3">
+                <span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold" style="background:${(cat ? cat.color : '#64748b')}20; color:${cat ? cat.color : '#64748b'};">
+                  ${escapeHtml(cat ? cat.name : '—')}
+                </span>
+              </td>
+              <td class="py-2.5 px-3 tabular">${toFa(st.doneDays)} از ${toFa(reportDays)} روز</td>
+              <td class="py-2.5 px-3 font-bold tabular">${toFa(rate)}٪</td>
+              <td class="py-2.5 px-3 tabular">${formatDuration(st.mins)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // تولید داده نمونه ۱۰ روزه عمومی برای تست سریع کاربران
+      function loadSampleData() {
+        const today = getDateKey();
+        for (let i = 0; i < 10; i++) {
+          const dk = shiftDateKey(today, -i);
+          state.logs[dk] = {};
+          state.timeline[dk] = [];
+
+          const wake = 420 + (i % 3) * 30; // 07:00 تا 08:00
+          const plan = [
+            { s: 0, e: wake, tid: 't_sleep', note: 'خواب شبانه' },
+            { s: wake, e: wake + 45, tid: 't_rest_food', note: 'صبحانه' },
+            { s: 540, e: 690, tid: 't_main_work', note: 'تمرکز روی تسک‌های اصلی' },
+            { s: 705, e: 780, tid: i % 2 === 0 ? 't_meetings' : 't_email', note: 'هماهنگی و پیگیری' },
+            { s: 795, e: 870, tid: 't_rest_food', note: 'ناهار و استراحت' },
+            { s: 885, e: 1020, tid: 't_main_work', note: 'ادامه کارهای روزانه' },
+            { s: 1035, e: 1095, tid: 't_planning', note: 'برنامه‌ریزی و گزارش' },
+            { s: 1110, e: 1170, tid: 't_exercise', note: 'پیاده‌روی عصرگاهی' },
+            { s: 1200, e: 1260, tid: i % 2 === 0 ? 't_language' : 't_skill', note: 'یادگیری روزانه' },
+            { s: 1275, e: 1350, tid: i % 3 === 0 ? 't_movies' : 't_family', note: 'وقت آزاد و خانواده' },
+            { s: 1350, e: 1395, tid: 't_reading', note: 'مطالعه قبل خواب' },
+          ];
+
+          plan.forEach((item) => {
+            const task = getTask(item.tid);
+            if (!task) return;
+            const cat = getCategory(task.categoryId);
+            state.timeline[dk].push({
+              id: uid('tl'),
+              startMin: item.s,
+              endMin: item.e,
+              taskId: task.id,
+              categoryId: task.categoryId,
+              title: task.title,
+              color: task.color || (cat ? cat.color : '#4f46e5'),
+              note: item.note,
+            });
+            const prev = getTaskLog(dk, task.id);
+            state.logs[dk][task.id] = {
+              completed: true,
+              minutes: prev.minutes + (item.e - item.s),
+            };
+          });
+        }
+        saveState();
+        showToast('داده‌های نمونه ۱۰ روز گذشته بارگذاری شد');
+        if (activeTab === 'daily') renderDaily();
+        else renderReports();
+      }
+
+      // =========================================================================
+      // 8. رندر تب ۳: مدیریت دسته‌بندی‌ها، کارها و پشتیبان‌گیری
+      // =========================================================================
+      function renderManage() {
+        const taskCatSel = document.getElementById('taskCatSelect');
+        const prevCat = taskCatSel.value;
+        taskCatSel.innerHTML = state.categories
+          .map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`)
+          .join('');
+        if (prevCat && state.categories.some((c) => c.id === prevCat)) {
+          taskCatSel.value = prevCat;
+        }
+
+        const catList = document.getElementById('manageCategoriesList');
+        catList.innerHTML = state.categories.map((cat) => {
+          const count = state.tasks.filter((t) => t.categoryId === cat.id).length;
+          return `
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80">
+              <div class="flex items-center gap-2.5">
+                <span class="w-3 h-3 rounded-full shrink-0" style="background:${cat.color}"></span>
+                <div>
+                  <div class="text-xs font-bold">${escapeHtml(cat.name)}</div>
+                  <div class="text-[11px] text-slate-400 tabular">${toFa(count)} کار</div>
+                </div>
+              </div>
+              <div class="flex gap-1.5">
+                <button type="button" data-cat-edit="${cat.id}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">ویرایش</button>
+                <button type="button" data-cat-del="${cat.id}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300">حذف</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const taskList = document.getElementById('manageTasksList');
+        taskList.innerHTML = state.tasks.map((t, idx) => {
+          const cat = getCategory(t.categoryId);
+          return `
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${t.color || (cat ? cat.color : '#4f46e5')}"></span>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold truncate">${escapeHtml(t.title)}</div>
+                  <div class="text-[11px] text-slate-400 truncate">${escapeHtml(cat ? cat.name : 'بدون دسته')}</div>
+                </div>
+              </div>
+              <div class="flex gap-1 shrink-0">
+                <button type="button" data-task-move="${t.id}" data-dir="-1" ${idx === 0 ? 'disabled class="opacity-40 px-2 py-1 rounded-lg text-[11px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"' : 'class="px-2 py-1 rounded-lg text-[11px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-100"'}>▲</button>
+                <button type="button" data-task-move="${t.id}" data-dir="1" ${idx === state.tasks.length - 1 ? 'disabled class="opacity-40 px-2 py-1 rounded-lg text-[11px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"' : 'class="px-2 py-1 rounded-lg text-[11px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-100"'}>▼</button>
+                <button type="button" data-task-edit="${t.id}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">ویرایش</button>
+                <button type="button" data-task-del="${t.id}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300">حذف</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // =========================================================================
+      // 9. اتصال رویدادها (Event Listeners)
+      // =========================================================================
+      function bindEvents() {
+        document.getElementById('themeToggleBtn').addEventListener('click', () => {
+          applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+          if (activeTab === 'daily') renderDaily();
+          else if (activeTab === 'reports') renderReports();
+        });
+
+        document.querySelectorAll('.nav-tab[data-tab]').forEach((btn) => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        document.getElementById('prevDayBtn').addEventListener('click', () => {
+          selectedDate = shiftDateKey(selectedDate, -1);
+          resetTimelineForm();
+          renderDaily();
+        });
+        document.getElementById('nextDayBtn').addEventListener('click', () => {
+          selectedDate = shiftDateKey(selectedDate, 1);
+          resetTimelineForm();
+          renderDaily();
+        });
+        document.getElementById('todayBtn').addEventListener('click', () => {
+          selectedDate = getDateKey();
+          resetTimelineForm();
+          renderDaily();
+        });
+        document.getElementById('datePickerInput').addEventListener('change', (e) => {
+          if (e.target.value) {
+            selectedDate = e.target.value;
+            resetTimelineForm();
+            renderDaily();
+          }
+        });
+
+        initTimelineDrag();
+
+        document.getElementById('timelineBlocksLayer').addEventListener('click', (e) => {
+          const blk = e.target.closest('.tl-block');
+          if (blk) startEditTimelineBlock(blk.dataset.blockId);
+        });
+
+        document.getElementById('tlActivitySelect').addEventListener('change', (e) => {
+          const isCustom = e.target.value === '__custom__';
+          document.getElementById('tlCustomTitleWrap').classList.toggle('hidden', !isCustom);
+          document.getElementById('tlNoteWrap').classList.toggle('hidden', isCustom);
+        });
+
+        document.getElementById('tlCancelEditBtn').addEventListener('click', resetTimelineForm);
+
+        document.getElementById('tlDeleteEditBtn').addEventListener('click', () => {
+          const editId = document.getElementById('tlEditId').value;
+          if (editId) deleteTimelineBlock(editId);
+        });
+
+        document.getElementById('timelineForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const editId = document.getElementById('tlEditId').value || null;
+          const startMin = timeStrToMins(document.getElementById('tlStart').value, false);
+          const endMin = timeStrToMins(document.getElementById('tlEnd').value, true);
+          const actVal = document.getElementById('tlActivitySelect').value;
+          const note = document.getElementById('tlNote').value.trim();
+
+          if (endMin <= startMin) {
+            showToast('ساعت پایان باید بعد از ساعت شروع باشد', 'error');
+            return;
+          }
+
+          const overlap = findOverlap(selectedDate, startMin, endMin, editId);
+          if (overlap) {
+            showToast(`تداخل زمانی با «${overlap.title}» (${toFa(minsToTimeStr(overlap.startMin))} تا ${toFa(minsToTimeStr(overlap.endMin))})`, 'error');
+            return;
+          }
+
+          let taskId = null;
+          let categoryId = state.categories[0] ? state.categories[0].id : null;
+          let title = '';
+          let color = '#4f46e5';
+
+          if (actVal === '__custom__') {
+            title = document.getElementById('tlCustomTitle').value.trim();
+            if (!title) {
+              showToast('لطفاً عنوان دلخواه را وارد کنید', 'error');
+              return;
+            }
+            const leisureCat = state.categories.find((c) => getCategoryGroup(c) === 'leisure') || state.categories[0];
+            categoryId = leisureCat ? leisureCat.id : null;
+            color = leisureCat ? leisureCat.color : '#f43f5e';
+          } else {
+            const task = getTask(actVal);
+            if (!task) return;
+            taskId = task.id;
+            categoryId = task.categoryId;
+            title = task.title;
+            const cat = getCategory(categoryId);
+            color = task.color || (cat ? cat.color : '#4f46e5');
+          }
+
+          if (!state.timeline[selectedDate]) state.timeline[selectedDate] = [];
+          const newDur = endMin - startMin;
+
+          if (editId) {
+            const idx = state.timeline[selectedDate].findIndex((b) => b.id === editId);
+            if (idx !== -1) {
+              const old = state.timeline[selectedDate][idx];
+              const oldDur = old.endMin - old.startMin;
+              state.timeline[selectedDate][idx] = { id: editId, startMin, endMin, taskId, categoryId, title, color, note };
+              saveState();
+              if (old.taskId) syncTaskFromTimeline(selectedDate, old.taskId, -oldDur);
+              if (taskId) syncTaskFromTimeline(selectedDate, taskId, newDur);
+              showToast('بازه زمانی ویرایش شد');
+            }
+          } else {
+            state.timeline[selectedDate].push({ id: uid('tl'), startMin, endMin, taskId, categoryId, title, color, note });
+            saveState();
+            if (taskId) syncTaskFromTimeline(selectedDate, taskId, newDur);
+            showToast('بازه زمانی به تایم‌لاین اضافه شد');
+
+            if (endMin < 1440) {
+              document.getElementById('tlStart').value = minsToInputVal(endMin);
+              document.getElementById('tlEnd').value = minsToInputVal(Math.min(1440, endMin + 60));
+            }
+          }
+
+          resetTimelineForm();
+          renderDaily();
+        });
+
+        document.getElementById('timelineTableBody').addEventListener('click', (e) => {
+          const editBtn = e.target.closest('[data-tl-edit]');
+          const delBtn = e.target.closest('[data-tl-del]');
+          if (editBtn) startEditTimelineBlock(editBtn.dataset.tlEdit);
+          else if (delBtn) deleteTimelineBlock(delBtn.dataset.tlDel);
+        });
+
+        const chkContainer = document.getElementById('dailyChecklistContainer');
+        chkContainer.addEventListener('click', (e) => {
+          const toggleBtn = e.target.closest('[data-chk-toggle]');
+          if (toggleBtn) {
+            const tid = toggleBtn.dataset.chkToggle;
+            const lg = getTaskLog(selectedDate, tid);
+            setTaskLog(selectedDate, tid, { completed: !lg.completed });
+            renderDaily();
+            return;
+          }
+          const addBtn = e.target.closest('[data-chk-add]');
+          if (addBtn) {
+            const tid = addBtn.dataset.chkAdd;
+            const mins = Number(addBtn.dataset.mins) || 15;
+            const lg = getTaskLog(selectedDate, tid);
+            setTaskLog(selectedDate, tid, { completed: true, minutes: lg.minutes + mins });
+            renderDaily();
+          }
+        });
+
+        chkContainer.addEventListener('change', (e) => {
+          const inp = e.target.closest('[data-chk-input]');
+          if (!inp) return;
+          const tid = inp.dataset.chkInput;
+          const val = Math.max(0, Math.min(1440, Number(inp.value) || 0));
+          const lg = getTaskLog(selectedDate, tid);
+          setTaskLog(selectedDate, tid, { minutes: val, completed: val > 0 ? true : lg.completed });
+          renderDaily();
+        });
+
+        let noteTimer = null;
+        document.getElementById('dailyNoteInput').addEventListener('input', (e) => {
+          state.notes[selectedDate] = e.target.value;
+          clearTimeout(noteTimer);
+          noteTimer = setTimeout(() => {
+            saveState();
+            const badge = document.getElementById('dailyNoteSavedBadge');
+            badge.classList.remove('opacity-0');
+            setTimeout(() => badge.classList.add('opacity-0'), 1200);
+          }, 300);
+        });
+
+        document.getElementById('period7Btn').addEventListener('click', () => { reportDays = 7; renderReports(); });
+        document.getElementById('period30Btn').addEventListener('click', () => { reportDays = 30; renderReports(); });
+        document.getElementById('loadSampleBtn').addEventListener('click', loadSampleData);
+        document.getElementById('clearDailyDataBtn').addEventListener('click', () => {
+          showConfirm('پاک کردن داده‌های روزانه', 'همه تایم‌لاین‌ها، تیک‌ها و یادداشت‌های ثبت‌شده پاک می‌شوند اما دسته‌ها و کارها باقی می‌مانند. ادامه می‌دهید؟', () => {
+            state.logs = {};
+            state.timeline = {};
+            state.notes = {};
+            saveState();
+            showToast('داده‌های روزانه پاک شدند');
+            renderReports();
+          });
+        });
+
+        // مدیریت دسته‌ها
+        document.getElementById('categoryForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const editId = document.getElementById('catEditId').value;
+          const name = document.getElementById('catNameInput').value.trim();
+          const color = document.getElementById('catColorInput').value;
+          if (!name) return;
+
+          if (editId) {
+            const cat = getCategory(editId);
+            if (cat) { cat.name = name; cat.color = color; }
+            showToast('دسته‌بندی ویرایش شد');
+          } else {
+            state.categories.push({ id: uid('cat'), name, group: 'leisure', color });
+            showToast('دسته‌بندی جدید اضافه شد');
+          }
+          document.getElementById('catEditId').value = '';
+          document.getElementById('catNameInput').value = '';
+          document.getElementById('catSubmitBtn').textContent = 'افزودن';
+          document.getElementById('catCancelBtn').classList.add('hidden');
+          saveState();
+          renderManage();
+        });
+
+        document.getElementById('catCancelBtn').addEventListener('click', () => {
+          document.getElementById('catEditId').value = '';
+          document.getElementById('catNameInput').value = '';
+          document.getElementById('catSubmitBtn').textContent = 'افزودن';
+          document.getElementById('catCancelBtn').classList.add('hidden');
+        });
+
+        document.getElementById('manageCategoriesList').addEventListener('click', (e) => {
+          const editBtn = e.target.closest('[data-cat-edit]');
+          const delBtn = e.target.closest('[data-cat-del]');
+          if (editBtn) {
+            const cat = getCategory(editBtn.dataset.catEdit);
+            if (!cat) return;
+            document.getElementById('catEditId').value = cat.id;
+            document.getElementById('catNameInput').value = cat.name;
+            document.getElementById('catColorInput').value = cat.color;
+            document.getElementById('catSubmitBtn').textContent = 'ذخیره';
+            document.getElementById('catCancelBtn').classList.remove('hidden');
+          } else if (delBtn) {
+            const cid = delBtn.dataset.catDel;
+            if (state.categories.length <= 1) {
+              showToast('حداقل یک دسته‌بندی باید باقی بماند', 'error');
+              return;
+            }
+            const cat = getCategory(cid);
+            showConfirm('حذف دسته‌بندی', `آیا از حذف «${cat ? cat.name : ''}» و کارهای زیرمجموعه آن مطمئن هستید؟`, () => {
+              state.categories = state.categories.filter((c) => c.id !== cid);
+              state.tasks = state.tasks.filter((t) => t.categoryId !== cid);
+              saveState();
+              showToast('دسته‌بندی حذف شد');
+              renderManage();
+            });
+          }
+        });
+
+        // مدیریت کارها
+        document.getElementById('taskForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const editId = document.getElementById('taskEditId').value;
+          const title = document.getElementById('taskNameInput').value.trim();
+          const categoryId = document.getElementById('taskCatSelect').value;
+          const color = document.getElementById('taskColorInput').value;
+          if (!title || !categoryId) return;
+
+          if (editId) {
+            const t = getTask(editId);
+            if (t) { t.title = title; t.categoryId = categoryId; t.color = color; }
+            showToast('کار ویرایش شد');
+          } else {
+            state.tasks.push({ id: uid('t'), categoryId, title, color });
+            showToast('کار جدید اضافه شد');
+          }
+          document.getElementById('taskEditId').value = '';
+          document.getElementById('taskNameInput').value = '';
+          document.getElementById('taskSubmitBtn').textContent = 'افزودن';
+          document.getElementById('taskCancelBtn').classList.add('hidden');
+          saveState();
+          renderManage();
+        });
+
+        document.getElementById('taskCancelBtn').addEventListener('click', () => {
+          document.getElementById('taskEditId').value = '';
+          document.getElementById('taskNameInput').value = '';
+          document.getElementById('taskSubmitBtn').textContent = 'افزودن';
+          document.getElementById('taskCancelBtn').classList.add('hidden');
+        });
+
+        document.getElementById('manageTasksList').addEventListener('click', (e) => {
+          const moveBtn = e.target.closest('[data-task-move]');
+          if (moveBtn) {
+            const tid = moveBtn.dataset.taskMove;
+            const dir = Number(moveBtn.dataset.dir);
+            const idx = state.tasks.findIndex((t) => t.id === tid);
+            const targetIdx = idx + dir;
+            if (idx !== -1 && targetIdx >= 0 && targetIdx < state.tasks.length) {
+              const temp = state.tasks[idx];
+              state.tasks[idx] = state.tasks[targetIdx];
+              state.tasks[targetIdx] = temp;
+              saveState();
+              renderManage();
+            }
+            return;
+          }
+          const editBtn = e.target.closest('[data-task-edit]');
+          if (editBtn) {
+            const t = getTask(editBtn.dataset.taskEdit);
+            if (!t) return;
+            document.getElementById('taskEditId').value = t.id;
+            document.getElementById('taskNameInput').value = t.title;
+            document.getElementById('taskCatSelect').value = t.categoryId;
+            document.getElementById('taskColorInput').value = t.color || '#4f46e5';
+            document.getElementById('taskSubmitBtn').textContent = 'ذخیره';
+            document.getElementById('taskCancelBtn').classList.remove('hidden');
+            return;
+          }
+          const delBtn = e.target.closest('[data-task-del]');
+          if (delBtn) {
+            const tid = delBtn.dataset.taskDel;
+            const t = getTask(tid);
+            showConfirm('حذف کار', `آیا از حذف «${t ? t.title : ''}» مطمئن هستید؟`, () => {
+              state.tasks = state.tasks.filter((item) => item.id !== tid);
+              saveState();
+              showToast('کار حذف شد');
+              renderManage();
+            });
+          }
+        });
+
+        // پشتیبان‌گیری، بازیابی و بازگردانی پیش‌فرض
+        document.getElementById('exportJsonBtn').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `rooznegar-backup-${getDateKey()}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast('فایل پشتیبان دانلود شد');
+        });
+
+        document.getElementById('importJsonInput').addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const data = JSON.parse(reader.result);
+              if (!Array.isArray(data.categories) || !Array.isArray(data.tasks)) throw new Error('invalid');
+              state = {
+                theme: data.theme || state.theme,
+                categories: data.categories,
+                tasks: data.tasks,
+                logs: data.logs || {},
+                timeline: data.timeline || {},
+                notes: data.notes || {},
+              };
+              saveState();
+              applyTheme(state.theme);
+              showToast('اطلاعات با موفقیت بازیابی شد');
+              renderManage();
+            } catch (err) {
+              showToast('فایل JSON معتبر نیست', 'error');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        document.getElementById('resetDefaultsBtn').addEventListener('click', () => {
+          showConfirm('بازگردانی به تنظیمات پیش‌فرض', 'همه اطلاعات و تغییرات شما پاک شده و برنامه به حالت اولیه بازمی‌گردد. مطمئن هستید؟', () => {
+            state = createDefaultState();
+            saveState();
+            applyTheme('light');
+            showToast('تنظیمات پیش‌فرض بازگردانی شد');
+            renderManage();
+          });
+        });
+
+        // مودال تایید
+        document.getElementById('confirmCloseX').addEventListener('click', closeConfirm);
+        document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
+        document.getElementById('confirmOkBtn').addEventListener('click', () => {
+          const fn = confirmCallback;
+          closeConfirm();
+          if (typeof fn === 'function') fn();
+        });
+      }
+
+      // شروع اولیه برنامه
+      applyTheme(state.theme);
+      bindEvents();
+      renderDaily();
+    })();
+  </script>
+</body>
+</html>

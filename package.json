@@ -1,0 +1,10 @@
+{
+  "name": "rooznegar",
+  "version": "1.0.0",
+  "description": "برنامه‌ریز شخصی و تایم‌لاین ۲۴ ساعته - seolands.ir",
+  "author": "Pedram Rezaei Sirous",
+  "main": "main.js",
+  "devDependencies": {
+    "electron": "^45.5.0"
+  }
+}
